@@ -4,7 +4,9 @@ import br.edu.catolicasc.locafacil.dto.CategoriaRequest;
 import br.edu.catolicasc.locafacil.dto.CategoriaResponse;
 import br.edu.catolicasc.locafacil.dto.PaginaResponse;
 import br.edu.catolicasc.locafacil.service.CategoriaService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Categorias", description = "CRUD de categorias de veículos (RF04)")
 @RequestMapping("/categorias")
 public class CategoriaController {
 
@@ -29,7 +32,7 @@ public class CategoriaController {
     }
 
     @GetMapping
-    public PaginaResponse<CategoriaResponse> listar(@PageableDefault(size = 20, sort = "nome") Pageable pageable) {
+    public PaginaResponse<CategoriaResponse> listar(@ParameterObject @PageableDefault(size = 20, sort = "nome") Pageable pageable) {
         return service.listar(pageable);
     }
 

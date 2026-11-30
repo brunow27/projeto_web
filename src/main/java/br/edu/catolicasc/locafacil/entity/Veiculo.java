@@ -59,6 +59,11 @@ public class Veiculo {
     @Column(nullable = false)
     private boolean ativo = true;
 
+    /** Nome do arquivo da foto salvo na pasta de uploads (null = sem foto). */
+    @Size(max = 100)
+    @Column(name = "imagem", length = 100)
+    private String imagem;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "categoria_id", nullable = false)
     private Categoria categoria;
@@ -143,6 +148,14 @@ public class Veiculo {
 
     public Filial getFilial() {
         return filial;
+    }
+
+    public String getImagem() {
+        return imagem;
+    }
+
+    public void setImagem(String imagem) {
+        this.imagem = imagem;
     }
 
     public void setFilial(Filial filial) {

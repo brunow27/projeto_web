@@ -13,6 +13,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -54,6 +56,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ApiError> requisicaoInvalida(Exception ex, HttpServletRequest req) {
         return erro(HttpStatus.BAD_REQUEST, "Corpo ou parâmetro da requisição mal formatado", req, null);
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> arquivoGrande(MaxUploadSizeExceededException ex, HttpServletRequest req) {
+        return erro(HttpStatus.PAYLOAD_TOO_LARGE, "Arquivo muito grande (máximo 5 MB)", req, null);
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiError> arquivoAusente(MissingServletRequestPartException ex, HttpServletRequest req) {
+        return erro(HttpStatus.BAD_REQUEST, "Arquivo obrigatório ausente: " + ex.getRequestPartName(), req, null);
     }
 
     private ResponseEntity<ApiError> erro(HttpStatus status, String mensagem, HttpServletRequest req,

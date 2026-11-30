@@ -64,7 +64,7 @@ public class CategoriaService {
 
     private void validarNomeUnico(String nome, Long idIgnorado) {
         categorias.findByNomeIgnoreCase(nome)
-                .filter(outra -> !Objects.equals(outra.getId(), idIgnorado))
+                .filter(outra -> idIgnorado == null || !Objects.equals(outra.getId(), idIgnorado))
                 .ifPresent(outra -> {
                     throw new ConflitoException("Já existe uma categoria com o nome '" + nome + "'");
                 });

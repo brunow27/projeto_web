@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Veículos — LocaFácil</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%224%22 fill=%22%230f6e5c%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <div class="cabecalho-pagina">
+    <div>
+      <h1>Nossa frota</h1>
+      <p class="subtitulo">Veículos por categoria — consome <code>GET/POST/PUT/DELETE /veiculos</code>.</p>
+    </div>
+    <div class="filtros">
+      <div class="campo">
+        <label for="filtroCategoria">Categoria</label>
+        <select id="filtroCategoria"><option value="">Todas</option></select>
+      </div>
+      <div class="campo">
+        <label for="filtroFilial">Mostrando frota de</label>
+        <select id="filtroFilial"><option value="">Todas as filiais</option></select>
+      </div>
+      <button class="primario" id="btnNovo">+ Novo veículo</button>
+    </div>
+  </div>
+
+  <div class="cards" id="cards"><div class="vazio-cards">Carregando…</div></div>
+</main>
+
+<dialog class="modal" id="modal">
+  <div class="conteudo">
+    <h2 id="tituloForm">Novo veículo</h2>
+    <form id="form" novalidate>
+      <input type="hidden" name="codigo">
+      <div class="linha">
+        <div class="campo">
+          <label for="placa">Placa</label>
+          <input id="placa" name="placa" placeholder="ABC1D23" maxlength="8">
+          <span class="erro-campo" data-erro="placa"></span>
+        </div>
+        <div class="campo">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="DISPONIVEL">Disponível</option>
+            <option value="EM_MANUTENCAO">Em manutenção</option>
+          </select>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label for="marca">Marca</label>
+          <input id="marca" name="marca">
+          <span class="erro-campo" data-erro="marca"></span>
+        </div>
+        <div class="campo">
+          <label for="modelo">Modelo</label>
+          <input id="modelo" name="modelo">
+          <span class="erro-campo" data-erro="modelo"></span>
+        </div>
+      </div>
+      <div class="linha">
+        <div class="campo">
+          <label for="ano">Ano</label>
+          <input id="ano" name="ano" type="number" min="1900">
+          <span class="erro-campo" data-erro="ano"></span>
+        </div>
+        <div class="campo">
+          <label for="quilometragem">Quilometragem</label>
+          <input id="quilometragem" name="quilometragem" type="number" min="0">
+          <span class="erro-campo" data-erro="quilometragem"></span>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="categoriaId">Categoria</label>
+        <select id="categoriaId" name="categoriaId"></select>
+        <span class="erro-campo" data-erro="categoriaId"></span>
+      </div>
+      <div class="campo">
+        <label for="filialId">Filial</label>
+        <select id="filialId" name="filialId"></select>
+        <span class="erro-campo" data-erro="filialId"></span>
+      </div>
+      <div class="campo">
+        <label for="foto">Foto do veículo</label>
+        <div class="upload-foto">
+          <div class="preview" id="preview"><span>Sem foto</span></div>
+          <div class="upload-acoes">
+            <input id="foto" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <small>JPG, PNG, WEBP ou GIF · até 5 MB. De preferência com fundo branco.</small>
+            <button type="button" class="link perigo" id="btnRemoverFoto" hidden>Remover foto</button>
+          </div>
+        </div>
+      </div>
+      <p class="erro-campo" id="erroGeral"></p>
+      <div class="botoes">
+        <button type="submit" class="primario" id="btnSalvar">Cadastrar</button>
+        <button type="button" class="secundario" id="btnFechar">Cancelar</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script src="js/api.js"></script>
+<script src="js/veiculos.js"></script>
+</body>
+</html>

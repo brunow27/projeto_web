@@ -6,3 +6,10 @@ target/
 .project
 .settings/
 *.log
+uploads/
+
+# arquivos locais
+.tools/
+maven.zip
+*.patch
+*.zip
