@@ -111,7 +111,7 @@ public class VeiculoService {
 
     private void validarPlacaUnica(String placa, Long idIgnorado) {
         veiculos.findByPlacaIgnoreCase(placa)
-                .filter(outro -> !Objects.equals(outro.getId(), idIgnorado))
+                .filter(outro -> idIgnorado == null || !Objects.equals(outro.getId(), idIgnorado))
                 .ifPresent(outro -> {
                     throw new ConflitoException("Já existe um veículo com a placa " + placa);
                 });

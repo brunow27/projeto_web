@@ -89,7 +89,7 @@ public class ClienteService {
 
     private void validarCpfUnico(String cpf, Long idIgnorado) {
         clientes.findByCpf(cpf)
-                .filter(outro -> !Objects.equals(outro.getId(), idIgnorado))
+                .filter(outro -> idIgnorado == null || !Objects.equals(outro.getId(), idIgnorado))
                 .ifPresent(outro -> {
                     throw new ConflitoException("Já existe um cliente com o CPF informado");
                 });
@@ -97,7 +97,7 @@ public class ClienteService {
 
     private void validarCnhUnica(String numeroCnh, Long habilitacaoIgnorada) {
         habilitacoes.findByNumeroCnh(numeroCnh)
-                .filter(outra -> !Objects.equals(outra.getId(), habilitacaoIgnorada))
+                .filter(outra -> habilitacaoIgnorada == null || !Objects.equals(outra.getId(), habilitacaoIgnorada))
                 .ifPresent(outra -> {
                     throw new ConflitoException("Já existe um cliente com a CNH informada");
                 });

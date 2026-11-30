@@ -64,7 +64,7 @@ public class OpcionalService {
 
     private void validarNomeUnico(String nome, Long idIgnorado) {
         opcionais.findByNomeIgnoreCase(nome)
-                .filter(outro -> !Objects.equals(outro.getId(), idIgnorado))
+                .filter(outro -> idIgnorado == null || !Objects.equals(outro.getId(), idIgnorado))
                 .ifPresent(outro -> {
                     throw new ConflitoException("Já existe um opcional com o nome '" + nome + "'");
                 });
