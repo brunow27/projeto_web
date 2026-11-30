@@ -3,8 +3,8 @@
 Projeto Final da disciplina **Programação Web** (foco em Backend) — Centro Universitário Católica de Santa Catarina.
 API REST em **Java + Spring Boot** para controlar frota, clientes, reservas, locações e pagamentos de uma locadora de carros.
 
-> **Status:** Etapa 1 (requisitos, modelagem e camada de persistência) concluída.
-> Etapa 2 (API REST, regras de negócio e segurança — 6 pts) em andamento — 23/11 · Entrega final — 30/11.
+> **Arquitetura escolhida (entrega final): Opção A — API RESTful + Front-End separado.**
+> Back-end Spring Boot em `src/` · documentação Swagger em `/swagger-ui.html` · front-end HTML/CSS/JS nativo em `frontend/`.
 
 ## Equipe
 
@@ -335,11 +335,18 @@ classDiagram
 projeto_web/
 ├── pom.xml
 ├── README.md
+├── frontend/                # front-end separado (HTML/CSS/JS nativo) que consome a API via fetch/JSON
+│   ├── index.html           # Painel: indicadores + consulta de disponibilidade
+│   ├── veiculos.html        # CRUD de veículos
+│   ├── clientes.html        # CRUD de clientes e habilitação
+│   ├── cadastros.html       # CRUD de categorias, filiais e opcionais
+│   ├── css/estilo.css
+│   └── js/                  # api.js (cliente HTTP) + um script por tela
 └── src/
     ├── main/
     │   ├── java/br/edu/catolicasc/locafacil/
     │   │   ├── LocaFacilApplication.java
-    │   │   ├── config/          # segurança, JWT, OpenAPI
+    │   │   ├── config/          # OpenAPI (Swagger), CORS e dados iniciais
     │   │   ├── controller/
     │   │   ├── dto/
     │   │   ├── entity/          # @Entity (11 classes) e enums
@@ -354,7 +361,9 @@ projeto_web/
 
 ## 10. Como executar
 
-Pré-requisitos: **JDK 17 ou superior** (testado com 21) e **Maven 3.9+**. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória.
+Pré-requisitos: **JDK 17 ou superior** (testado com 21) e **Maven 3.9+**. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória e já vem com dados de exemplo (3 categorias, 2 filiais, 3 opcionais, 3 veículos e 2 clientes).
+
+### 10.1 Back-end (API REST)
 
 ```bash
 # 1. clonar
@@ -368,19 +377,49 @@ mvn spring-boot:run
 mvn test
 ```
 
+Com a aplicação no ar:
+
+| O quê | Endereço |
+| --- | --- |
+| API REST | `http://localhost:8080` |
+| **Swagger UI** | `http://localhost:8080/swagger-ui.html` |
+| Especificação OpenAPI (JSON) | `http://localhost:8080/v3/api-docs` |
+| Console do H2 | `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:locafacil`, usuário `sa`) |
+
 Para usar o PostgreSQL, defina as variáveis de ambiente e ative o perfil `postgres`:
 
 ```bash
 export DB_URL=jdbc:postgresql://localhost:5432/locafacil
 export DB_USER=postgres
 export DB_PASSWORD=postgres
-export JWT_SECRET=troque-por-uma-chave-longa-e-secreta   # usada a partir da etapa de segurança
 mvn spring-boot:run -Dspring-boot.run.profiles=postgres
 ```
 
 No PowerShell, use `$env:DB_URL="..."` para as variáveis e aspas no parâmetro: `mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"`.
 
-Com a aplicação no ar: API em `http://localhost:8080` e documentação em `http://localhost:8080/swagger-ui.html`.
+Para subir sem os dados de exemplo: `mvn spring-boot:run "-Dspring-boot.run.arguments=--locafacil.dados-iniciais=false"`.
+
+### 10.2 Front-end
+
+O front-end é estático e fica em `frontend/`, separado da API. Ele chama a API em `http://localhost:8080` (o CORS já está liberado em `config/CorsConfig`). Com a API rodando, sirva a pasta em outra porta:
+
+```bash
+cd frontend
+python -m http.server 5500        # ou: npx serve -l 5500  ·  ou a extensão Live Server do VS Code
+```
+
+e abra `http://localhost:5500`. Abrir o `index.html` direto com dois cliques também funciona.
+
+Se a API estiver em outro endereço, rode no console do navegador `localStorage.setItem("locafacil.api", "http://host:porta")` e recarregue.
+
+| Tela | Arquivo | Endpoints consumidos |
+| --- | --- | --- |
+| Painel | `index.html` | `GET /veiculos`, `/clientes`, `/categorias`, `/filiais`, `GET /veiculos/disponiveis` |
+| Veículos | `veiculos.html` | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}` |
+| Clientes | `clientes.html` | `GET/POST /clientes`, `GET/PUT/DELETE /clientes/{id}` |
+| Categorias, filiais e opcionais | `cadastros.html` | CRUD completo de `/categorias`, `/filiais` e `/opcionais` |
+
+Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formulário; conflitos (409, ex.: placa ou CPF repetidos, categoria com veículos) aparecem como aviso.
 
 ## 11. Cronograma e escopo das etapas
 
@@ -407,7 +446,15 @@ Com a aplicação no ar: API em `http://localhost:8080` e documentação em `htt
 - [x] Tratamento de erros padronizado (`@RestControllerAdvice`)
 - [x] CRUD de categorias, filiais e opcionais (RF04, RF05, RF08)
 - [x] Veículos, manutenções e consulta de disponibilidade (RF06, RF07, RF14)
-- [ ] Clientes e usuários (RF02, RF03)
+- [x] Clientes e habilitação (RF03)
+- [ ] Usuários (RF02)
 - [ ] Locações e pagamentos (RF09–RF13, RF15)
 - [ ] Segurança: JWT, BCrypt e autorização por perfil (RF01, RNF05, RNF06)
-- [ ] Documentação OpenAPI/Swagger (RNF10)
+- [x] Documentação OpenAPI/Swagger (RNF10)
+
+**Checklist da entrega final (Opção A)**
+
+- [x] Back-end isolado em Spring Boot (API REST, JSON)
+- [x] Swagger/OpenAPI ativo em `/swagger-ui.html`, com todos os endpoints, verbos (GET, POST, PUT, DELETE) e modelos
+- [x] Front-end separado (`frontend/`) com 4 telas consumindo a API via HTTP/JSON
+- [x] CRUD completo e funcional: veículos, clientes, categorias, filiais, opcionais e manutenções

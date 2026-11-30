@@ -59,8 +59,12 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Etapa 2 (adicionar quando for implementar):
-             spring-boot-starter-security, jjwt (JWT), springdoc-openapi-starter-webmvc-ui -->
+        <!-- Documentação OpenAPI / Swagger UI em /swagger-ui.html -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.6.0</version>
+        </dependency>
     </dependencies>
 
     <build>

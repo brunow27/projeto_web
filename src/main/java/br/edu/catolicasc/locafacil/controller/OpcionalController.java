@@ -4,7 +4,9 @@ import br.edu.catolicasc.locafacil.dto.OpcionalRequest;
 import br.edu.catolicasc.locafacil.dto.OpcionalResponse;
 import br.edu.catolicasc.locafacil.dto.PaginaResponse;
 import br.edu.catolicasc.locafacil.service.OpcionalService;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@Tag(name = "Opcionais", description = "CRUD de opcionais da locação (RF08)")
 @RequestMapping("/opcionais")
 public class OpcionalController {
 
@@ -29,7 +32,7 @@ public class OpcionalController {
     }
 
     @GetMapping
-    public PaginaResponse<OpcionalResponse> listar(@PageableDefault(size = 20, sort = "nome") Pageable pageable) {
+    public PaginaResponse<OpcionalResponse> listar(@ParameterObject @PageableDefault(size = 20, sort = "nome") Pageable pageable) {
         return service.listar(pageable);
     }
 

@@ -21,4 +21,8 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
 
     /** Busca paginada por parte do nome (RF03). */
     Page<Cliente> findByNomeContainingIgnoreCase(String nome, Pageable pageable);
+
+    /** Listagem de clientes ativos (exclusão lógica) já com a habilitação. */
+    @EntityGraph(attributePaths = "habilitacao")
+    Page<Cliente> findByAtivoTrueAndNomeContainingIgnoreCase(String nome, Pageable pageable);
 }
