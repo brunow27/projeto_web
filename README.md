@@ -57,7 +57,7 @@ Atendentes e gerentes de locadoras (uso interno), administradores do sistema e c
 
 | Camada | Tecnologia |
 | --- | --- |
-| Linguagem | Java 17 |
+| Linguagem | Java 17+ (compilado para 17; testado com 21 e 25) |
 | Framework | Spring Boot 3.x (Web, Data JPA, Validation, Security) |
 | Persistência | JPA / Hibernate, Spring Data JPA (`JpaRepository`) |
 | Banco de dados | PostgreSQL (execução) · H2 em memória (testes) |
@@ -308,7 +308,7 @@ classDiagram
 | RF03 | `POST /clientes`, `GET /clientes`, `GET /clientes/{id}`, `PUT /clientes/{id}`, `DELETE /clientes/{id}`, `PUT /clientes/{id}/habilitacao` | Cliente, Habilitacao, Usuario |
 | RF04 | `GET/POST /categorias`, `GET/PUT/DELETE /categorias/{id}` | Categoria |
 | RF05 | `GET/POST /filiais`, `GET/PUT/DELETE /filiais/{id}` | Filial |
-| RF06 | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}` | Veiculo, Categoria, Filial |
+| RF06 | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}`, `PUT/GET/DELETE /veiculos/{id}/imagem` (foto) | Veiculo, Categoria, Filial |
 | RF07 | `GET /veiculos/disponiveis?inicio=&fim=&filialId=&categoriaId=` | Veiculo, Categoria, Filial, Locacao, Manutencao |
 | RF08 | `GET/POST /opcionais`, `GET/PUT/DELETE /opcionais/{id}` | Opcional |
 | RF09 | `POST /locacoes` | Locacao, LocacaoOpcional, Opcional, Cliente, Habilitacao, Veiculo, Categoria, Filial |
@@ -337,7 +337,7 @@ projeto_web/
 ├── README.md
 ├── frontend/                # front-end separado (HTML/CSS/JS nativo) que consome a API via fetch/JSON
 │   ├── index.html           # Painel: indicadores + consulta de disponibilidade
-│   ├── veiculos.html        # CRUD de veículos
+│   ├── veiculos.html        # Frota em cards com foto + CRUD de veículos
 │   ├── clientes.html        # CRUD de clientes e habilitação
 │   ├── cadastros.html       # CRUD de categorias, filiais e opcionais
 │   ├── css/estilo.css
@@ -361,7 +361,7 @@ projeto_web/
 
 ## 10. Como executar
 
-Pré-requisitos: **JDK 17 ou superior** (testado com 21). O Maven **não** precisa estar instalado: o projeto traz o Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira execução. Se preferir um Maven instalado, troque `./mvnw` por `mvn` nos comandos. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória e já vem com dados de exemplo (3 categorias, 2 filiais, 3 opcionais, 3 veículos e 2 clientes).
+Pré-requisitos: **JDK 17 ou superior** (testado com 21 e 25; no JDK 25 os testes usam `-Dnet.bytebuddy.experimental=true`, já configurado no `pom.xml`). O Maven **não** precisa estar instalado: o projeto traz o Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira execução. Se preferir um Maven instalado, troque `./mvnw` por `mvn` nos comandos. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória e já vem com dados de exemplo (3 categorias, 2 filiais, 3 opcionais, 3 veículos e 2 clientes).
 
 ### 10.1 Back-end (API REST)
 
@@ -385,6 +385,8 @@ Com a aplicação no ar:
 | **Swagger UI** | `http://localhost:8080/swagger-ui.html` |
 | Especificação OpenAPI (JSON) | `http://localhost:8080/v3/api-docs` |
 | Console do H2 | `http://localhost:8080/h2-console` (JDBC URL `jdbc:h2:mem:locafacil`, usuário `sa`) |
+
+As fotos dos veículos são enviadas como `multipart/form-data` (campo `arquivo`; JPG, PNG, WEBP ou GIF, até 5 MB) e gravadas em disco na pasta `uploads/` (configurável pela propriedade `locafacil.uploads`). Essa pasta fica fora do Git.
 
 Para usar o PostgreSQL, defina as variáveis de ambiente e ative o perfil `postgres`:
 
@@ -415,7 +417,9 @@ Se a API estiver em outro endereço, rode no console do navegador `localStorage.
 | Tela | Arquivo | Endpoints consumidos |
 | --- | --- | --- |
 | Painel | `index.html` | `GET /veiculos`, `/clientes`, `/categorias`, `/filiais`, `GET /veiculos/disponiveis` |
-| Veículos | `veiculos.html` | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}` |
+| Veículos | `veiculos.html` | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}`, `PUT/GET/DELETE /veiculos/{id}/imagem` |
+
+A tela de veículos mostra a frota em cards com foto, filtrados por categoria e filial. O formulário de cadastro/edição permite enviar, trocar ou remover a foto.
 | Clientes | `clientes.html` | `GET/POST /clientes`, `GET/PUT/DELETE /clientes/{id}` |
 | Categorias, filiais e opcionais | `cadastros.html` | CRUD completo de `/categorias`, `/filiais` e `/opcionais` |
 
@@ -458,3 +462,12 @@ Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formul�
 - [x] Swagger/OpenAPI ativo em `/swagger-ui.html`, com todos os endpoints, verbos (GET, POST, PUT, DELETE) e modelos
 - [x] Front-end separado (`frontend/`) com 4 telas consumindo a API via HTTP/JSON
 - [x] CRUD completo e funcional: veículos, clientes, categorias, filiais, opcionais e manutenções
+- [x] Upload de foto dos veículos e tela de frota em cards
+
+**Pendências conhecidas**
+
+Entidades e repositórios já existem, mas os endpoints ainda não foram implementados:
+
+- Usuários (RF02)
+- Locações e pagamentos: reserva, retirada, devolução, cancelamento, pagamentos e histórico (RF09–RF13, RF15)
+- Segurança: login com JWT, BCrypt e autorização por perfil (RF01, RNF05, RNF06). Hoje a API não exige autenticação.
