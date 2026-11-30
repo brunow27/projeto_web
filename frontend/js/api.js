@@ -4,7 +4,9 @@ const API_URL = localStorage.getItem("locafacil.api") || "http://localhost:8080"
 /** Chamada HTTP com JSON. Lança um Error com .status e .campos quando a API responde erro. */
 async function api(metodo, caminho, corpo) {
   const opcoes = { method: metodo, headers: { Accept: "application/json" } };
-  if (corpo !== undefined) {
+  if (corpo instanceof FormData) {
+    opcoes.body = corpo; // multipart: o navegador define o Content-Type com o boundary
+  } else if (corpo !== undefined) {
     opcoes.headers["Content-Type"] = "application/json";
     opcoes.body = JSON.stringify(corpo);
   }
