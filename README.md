@@ -361,7 +361,7 @@ projeto_web/
 
 ## 10. Como executar
 
-Pré-requisitos: **JDK 17 ou superior** (testado com 21) e **Maven 3.9+**. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória e já vem com dados de exemplo (3 categorias, 2 filiais, 3 opcionais, 3 veículos e 2 clientes).
+Pré-requisitos: **JDK 17 ou superior** (testado com 21). O Maven **não** precisa estar instalado: o projeto traz o Maven Wrapper (`mvnw` / `mvnw.cmd`), que baixa o Maven sozinho na primeira execução. Se preferir um Maven instalado, troque `./mvnw` por `mvn` nos comandos. O **PostgreSQL 14+** só é necessário no perfil `postgres`; sem ele a aplicação sobe com H2 em memória e já vem com dados de exemplo (3 categorias, 2 filiais, 3 opcionais, 3 veículos e 2 clientes).
 
 ### 10.1 Back-end (API REST)
 
@@ -371,10 +371,10 @@ git clone https://github.com/brunow27/projeto_web.git
 cd projeto_web
 
 # 2. executar com H2 em memória (console em /h2-console)
-mvn spring-boot:run
+./mvnw spring-boot:run        # Windows (PowerShell/CMD): .\mvnw.cmd spring-boot:run
 
 # 3. testes
-mvn test
+./mvnw test                   # Windows: .\mvnw.cmd test
 ```
 
 Com a aplicação no ar:
@@ -392,12 +392,12 @@ Para usar o PostgreSQL, defina as variáveis de ambiente e ative o perfil `postg
 export DB_URL=jdbc:postgresql://localhost:5432/locafacil
 export DB_USER=postgres
 export DB_PASSWORD=postgres
-mvn spring-boot:run -Dspring-boot.run.profiles=postgres
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
 ```
 
-No PowerShell, use `$env:DB_URL="..."` para as variáveis e aspas no parâmetro: `mvn spring-boot:run "-Dspring-boot.run.profiles=postgres"`.
+No PowerShell, use `$env:DB_URL="..."` para as variáveis e aspas no parâmetro: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=postgres"`.
 
-Para subir sem os dados de exemplo: `mvn spring-boot:run "-Dspring-boot.run.arguments=--locafacil.dados-iniciais=false"`.
+Para subir sem os dados de exemplo: `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--locafacil.dados-iniciais=false"`.
 
 ### 10.2 Front-end
 
