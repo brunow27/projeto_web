@@ -170,3 +170,28 @@ dialog.modal h2 { margin: 0 0 16px; font-size: 19px; }
   .auth-cartao { padding: 20px; }
   table { min-width: 680px; }
 }
+
+
+/* ---------- Credenciais de demonstração na tela de login ---------- */
+.auth-container.auth-layout {
+  width: min(900px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 20px;
+  align-items: center;
+}
+.auth-demo h2 { margin: 0 0 12px; color: var(--primaria); }
+.auth-demo > p { color: var(--suave); font-size: 13px; line-height: 1.5; }
+.auth-demo .demo-campo { display: flex; flex-direction: column; gap: 5px; margin: 14px 0; }
+.auth-demo .demo-campo span { color: var(--suave); font-size: 12px; font-weight: 600; }
+.auth-demo .demo-campo code {
+  display: block; padding: 9px 10px; border: 1px solid var(--borda);
+  border-radius: 6px; background: #f8fafb; color: var(--texto);
+  font-size: 13px; overflow-wrap: anywhere;
+}
+.auth-demo .demo-aviso { margin: 16px 0 0; font-size: 11px; }
+.auth-layout .auth-rodape { grid-column: 1 / -1; margin: 0; }
+
+@media (max-width: 760px) {
+  .auth-container.auth-layout { grid-template-columns: 1fr; width: min(560px, 94vw); }
+}
