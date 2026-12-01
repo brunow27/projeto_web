@@ -6,6 +6,23 @@ API REST em **Java + Spring Boot** para controlar frota, clientes, reservas, loc
 > **Arquitetura escolhida (entrega final): Opção A — API RESTful + Front-End separado.**
 > Back-end Spring Boot em `src/` · documentação Swagger em `/swagger-ui.html` · front-end HTML/CSS/JS nativo em `frontend/`.
 
+## Status da entrega
+
+**Projeto final implementado e validado.** As Etapas 1 e 2 foram concluídas conforme o escopo definido para a Opção A.
+
+- [x] Documento de concepção, requisitos, diagrama UML, dicionário de dados e matriz de rastreabilidade.
+- [x] 11 entidades JPA e 11 repositórios Spring Data JPA.
+- [x] API REST em Spring Boot com separação Controller / Service / Repository / Entity / DTO.
+- [x] Front-end separado com sete telas: login/cadastro, painel, veículos, clientes, cadastros, locações e usuários.
+- [x] Requisitos funcionais RF01–RF15 implementados: autenticação, usuários, cadastros, disponibilidade, reservas, retirada, devolução, cancelamento, pagamentos, manutenções e histórico.
+- [x] Segurança com JWT, senhas BCrypt e autorização por perfil (`ADMIN`, `ATENDENTE` e `CLIENTE`).
+- [x] Documentação OpenAPI/Swagger.
+- [x] CRUDs e fluxo de locação integrados à API.
+- [x] Testes automatizados: **62 testes aprovados, 0 falhas e 0 erros** no GitHub Actions.
+- [x] Testes manuais locais dos fluxos de login, criação de veículo e reserva.
+
+> A execução padrão usa H2 em memória para facilitar a demonstração local. Para manter os dados entre reinicializações ou hospedar o sistema, configure PostgreSQL conforme as instruções abaixo.
+
 ## Equipe
 
 | Integrante | Papel | Responsabilidade |
@@ -60,7 +77,7 @@ Atendentes e gerentes de locadoras (uso interno), administradores do sistema e c
 | Linguagem | Java 17+ (compilado para 17; testado com 21 e 25) |
 | Framework | Spring Boot 3.x (Web, Data JPA, Validation, Security) |
 | Persistência | JPA / Hibernate, Spring Data JPA (`JpaRepository`) |
-| Banco de dados | PostgreSQL (execução) · H2 em memória (testes) |
+| Banco de dados | H2 em memória (padrão local e testes) · PostgreSQL (perfil opcional para persistência) |
 | Autenticação | JWT (stateless), senhas com BCrypt |
 | Documentação da API | OpenAPI / Swagger (springdoc) |
 | Testes | JUnit 5, Mockito, `@DataJpaTest` |
@@ -92,7 +109,7 @@ Atendentes e gerentes de locadoras (uso interno), administradores do sistema e c
 | --- | --- | --- |
 | RNF01 | Tecnologia | Java 17, Spring Boot 3.x, Maven, código versionado em Git. |
 | RNF02 | Arquitetura | Camadas `controller`, `service`, `repository`, `entity`, `dto`. Entidades JPA não são expostas na API (uso de DTOs). |
-| RNF03 | Banco de dados | JPA/Hibernate; PostgreSQL em execução e H2 nos testes; chaves primárias/estrangeiras e unicidade (CPF, placa, e-mail). |
+| RNF03 | Banco de dados | JPA/Hibernate; H2 no perfil padrão e PostgreSQL no perfil `postgres`; chaves primárias/estrangeiras e unicidade (CPF, placa, e-mail). |
 | RNF04 | Banco de dados | Operações multi-tabela em uma única transação (`@Transactional`); `BigDecimal` para dinheiro; `LocalDate`/`LocalDateTime` para datas. |
 | RNF05 | Segurança | JWT stateless com autorização por perfil; 401 sem token, 403 sem permissão. |
 | RNF06 | Segurança | Senhas com BCrypt; segredos (chave JWT, credenciais do banco) via variáveis de ambiente. |
@@ -408,27 +425,32 @@ Para subir sem os dados de exemplo: `.\mvnw.cmd spring-boot:run "-Dspring-boot.r
 
 ### 10.2 Front-end
 
-O front-end é estático e fica em `frontend/`, separado da API. Ele chama a API em `http://localhost:8080` (o CORS já está liberado em `config/CorsConfig`). Com a API rodando, sirva a pasta em outra porta:
+O front-end é estático e fica em `frontend/`, separado da API. Ele consome a API em `http://localhost:8080` por HTTP/JSON. O CORS está configurado no back-end.
 
-```bash
-cd frontend
-python -m http.server 5500        # ou: npx serve -l 5500  ·  ou a extensão Live Server do VS Code
+**Com a API já em execução, abra outro PowerShell:**
+
+```powershell
+cd caminho\para\projeto_web\frontend
+npx http-server -p 5500 -c-1
 ```
 
-e abra `http://localhost:5500`. Abrir o `index.html` direto com dois cliques também funciona.
+O comando utiliza Node.js/npm, não exige Python e desativa o cache dos arquivos estáticos durante o desenvolvimento. Depois, acesse **`http://localhost:5500/login.html`**. O endereço `http://localhost:5500` também leva ao login quando não há sessão autenticada.
 
-Se a API estiver em outro endereço, rode no console do navegador `localStorage.setItem("locafacil.api", "http://host:porta")` e recarregue.
+Para parar o servidor estático, pressione `Ctrl + C` no terminal. Para encerrar a API, faça o mesmo no terminal do Spring Boot.
 
-| Tela | Arquivo | Endpoints consumidos |
+Se preferir, também é possível usar a extensão Live Server do VS Code. Para apontar o front-end para uma API em outro endereço, execute no console do navegador `localStorage.setItem("locafacil.api", "http://host:porta")` e recarregue.
+
+| Tela | Arquivo | Funcionalidades principais |
 | --- | --- | --- |
-| Painel | `index.html` | `GET /veiculos`, `/clientes`, `/categorias`, `/filiais`, `GET /veiculos/disponiveis` |
-| Veículos | `veiculos.html` | `GET/POST /veiculos`, `GET/PUT/DELETE /veiculos/{id}`, `PUT/GET/DELETE /veiculos/{id}/imagem` |
+| Login e cadastro | `login.html` | Login JWT e autocadastro de clientes com dados de CNH |
+| Painel | `index.html` | Indicadores e consulta de veículos disponíveis por período |
+| Veículos | `veiculos.html` | Frota em cards, fotos, filtros e CRUD de veículos |
+| Clientes | `clientes.html` | CRUD de clientes e habilitações |
+| Categorias, filiais e opcionais | `cadastros.html` | CRUD dos cadastros de apoio |
+| Locações | `locacoes.html` | Reservas, cancelamento, retirada, devolução e pagamentos |
+| Usuários | `usuarios.html` | CRUD, perfis e ativação/desativação (ADMIN) |
 
-A tela de veículos mostra a frota em cards com foto, filtrados por categoria e filial. O formulário de cadastro/edição permite enviar, trocar ou remover a foto.
-| Clientes | `clientes.html` | `GET/POST /clientes`, `GET/PUT/DELETE /clientes/{id}` |
-| Categorias, filiais e opcionais | `cadastros.html` | CRUD completo de `/categorias`, `/filiais` e `/opcionais` |
-
-Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formulário; conflitos (409, ex.: placa ou CPF repetidos, categoria com veículos) aparecem como aviso.
+As operações são realizadas pela API REST. Erros de validação (HTTP 400), conflitos (HTTP 409), falhas de autenticação (HTTP 401) e falta de permissão (HTTP 403) são apresentados na interface.
 
 
 ### 10.3 Primeiro acesso, autenticação e perfis
@@ -439,6 +461,8 @@ A API agora exige JWT nas rotas privadas. Na primeira inicialização local, o p
 |---|---|
 | E-mail | `admin@locafacil.local` |
 | Senha | `Admin@123456` |
+
+As credenciais também ficam visíveis no painel **Login para teste** da tela inicial, para facilitar a avaliação. Essa conta é criada automaticamente pelo `AdminInicial` na inicialização local, caso ainda não exista.
 
 Acesse `http://localhost:5500/login.html`. A própria tela apresenta as credenciais locais de demonstração (`admin@locafacil.local` / `Admin@123456`). Entre como administrador para cadastrar usuários ADMIN/ATENDENTE, informando nome e e-mail, ou crie uma conta de cliente pela opção de cadastro. O cabeçalho exibe o nome do usuário e oferece o botão **Sair**. O cadastro público cria automaticamente Usuario + Cliente + Habilitacao, sempre com perfil CLIENTE.
 
@@ -468,6 +492,25 @@ Perfis: **ADMIN** gerencia usuários e todos os cadastros; **ATENDENTE** gerenci
 | Histórico por cliente/veículo | `GET /locacoes/cliente/{id}`, `GET /locacoes/veiculo/{id}/historico` | Dono/equipe ou equipe, respectivamente |
 
 No Swagger, execute `POST /auth/login`, copie `accessToken` e clique em **Authorize** para informar `Bearer <token>`. A documentação OpenAPI continua pública.
+
+### 10.5 Testes automatizados e validação
+
+Execute a suíte completa na raiz do projeto:
+
+```powershell
+.\mvnw.cmd test
+```
+
+A suíte cobre persistência e relacionamentos JPA, serviços, controllers, JWT e o fluxo integrado de autenticação, permissões, cadastro de cliente, reserva e cancelamento. A última validação no GitHub Actions executou **62 testes, com 0 falhas e 0 erros**.
+
+### 10.6 Observações para demonstração e produção
+
+- Para avaliação local, utilize as credenciais padrão exibidas na tela de login.
+- O banco H2 padrão é em memória: os dados são recriados quando a aplicação reinicia. Isso é adequado para demonstração; use o perfil `postgres` quando precisar persistir dados.
+- Em ambientes compartilhados ou produção, substitua a senha inicial e configure `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD`, `ADMIN_BOOTSTRAP_ENABLED=false` após criar o administrador e uma chave forte em `JWT_SECRET`.
+- O JWT padrão do `application.properties` é somente para desenvolvimento local.
+- A pasta `uploads/` armazena fotos localmente. Em hospedagem, configure volume persistente ou armazenamento externo.
+- Durante o desenvolvimento local, use `npx http-server -p 5500 -c-1` para evitar que o navegador reutilize versões antigas dos arquivos JavaScript.
 
 ## 11. Cronograma e escopo das etapas
 
