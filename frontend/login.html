@@ -11,40 +11,81 @@
   <section class="cartao auth-cartao">
     <h1>LocaFácil</h1>
     <p class="subtitulo">Entre para gerenciar reservas e veículos.</p>
+
     <div id="loginArea">
       <h2>Entrar</h2>
-      <form id="formLogin">
-        <div class="campo"><label for="emailLogin">E-mail</label><input id="emailLogin" name="email" type="email" required autocomplete="username"></div>
-        <div class="campo"><label for="senhaLogin">Senha</label><input id="senhaLogin" name="senha" type="password" required autocomplete="current-password"></div>
+      <form id="formLogin" method="post" action="./login.html" autocomplete="on">
+        <div class="campo">
+          <label for="emailLogin">E-mail</label>
+          <input id="emailLogin" name="email" type="email" required autocomplete="username">
+        </div>
+        <div class="campo">
+          <label for="senhaLogin">Senha</label>
+          <input id="senhaLogin" name="senha" type="password" required autocomplete="current-password">
+        </div>
         <button class="primario" type="submit">Entrar</button>
       </form>
-      <p class="auth-alternativa">Ainda não tem cadastro? <button type="button" class="link" id="mostrarRegistro">Criar conta de cliente</button></p>
+      <p class="auth-alternativa">Ainda não tem cadastro?
+        <button type="button" class="link" id="mostrarRegistro">Criar conta de cliente</button>
+      </p>
     </div>
+
     <div id="registroArea" hidden>
       <h2>Criar conta de cliente</h2>
-      <form id="formRegistro">
-        <div class="campo"><label for="nome">Nome completo</label><input id="nome" name="nome" required maxlength="120"></div>
-        <div class="linha">
-          <div class="campo"><label for="cpf">CPF (11 números)</label><input id="cpf" name="cpf" required maxlength="11" pattern="[0-9]{11}"></div>
-          <div class="campo"><label for="telefone">Telefone</label><input id="telefone" name="telefone" maxlength="20"></div>
+      <form id="formRegistro" method="post" action="./login.html" autocomplete="on">
+        <div class="campo">
+          <label for="nome">Nome completo</label>
+          <input id="nome" name="nome" required maxlength="120" autocomplete="name">
         </div>
-        <div class="campo"><label for="endereco">Endereço</label><input id="endereco" name="endereco" maxlength="200"></div>
-        <div class="campo"><label for="email">E-mail</label><input id="email" name="email" type="email" required maxlength="120"></div>
-        <div class="campo"><label for="senha">Senha (mínimo 8 caracteres)</label><input id="senha" name="senha" type="password" minlength="8" maxlength="72" required></div>
         <div class="linha">
-          <div class="campo"><label for="numeroCnh">Número da CNH</label><input id="numeroCnh" name="numeroCnh" required maxlength="20"></div>
-          <div class="campo"><label for="categoriaCnh">Categoria</label><select id="categoriaCnh" name="categoriaCnh"><option>B</option><option>AB</option><option>A</option><option>C</option><option>D</option><option>E</option></select></div>
+          <div class="campo">
+            <label for="cpf">CPF (11 números)</label>
+            <input id="cpf" name="cpf" required maxlength="11" pattern="[0-9]{11}" inputmode="numeric">
+          </div>
+          <div class="campo">
+            <label for="telefone">Telefone</label>
+            <input id="telefone" name="telefone" maxlength="20" autocomplete="tel">
+          </div>
         </div>
-        <div class="campo"><label for="validadeCnh">Validade da CNH</label><input id="validadeCnh" name="validadeCnh" type="date" required></div>
+        <div class="campo">
+          <label for="endereco">Endereço</label>
+          <input id="endereco" name="endereco" maxlength="200" autocomplete="street-address">
+        </div>
+        <div class="campo">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" required maxlength="120" autocomplete="email">
+        </div>
+        <div class="campo">
+          <label for="senha">Senha (mínimo 8 caracteres)</label>
+          <input id="senha" name="senha" type="password" minlength="8" maxlength="72" required autocomplete="new-password">
+        </div>
+        <div class="linha">
+          <div class="campo">
+            <label for="numeroCnh">Número da CNH</label>
+            <input id="numeroCnh" name="numeroCnh" required maxlength="20">
+          </div>
+          <div class="campo">
+            <label for="categoriaCnh">Categoria</label>
+            <select id="categoriaCnh" name="categoriaCnh">
+              <option>B</option><option>AB</option><option>A</option><option>C</option><option>D</option><option>E</option>
+            </select>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="validadeCnh">Validade da CNH</label>
+          <input id="validadeCnh" name="validadeCnh" type="date" required>
+        </div>
         <button class="primario" type="submit">Criar conta</button>
       </form>
-      <p class="auth-alternativa"><button type="button" class="link" id="mostrarLogin">Voltar para entrar</button></p>
+      <p class="auth-alternativa">
+        <button type="button" class="link" id="mostrarLogin">Voltar para entrar</button>
+      </p>
     </div>
-    <p id="mensagemAuth" class="erro-campo"></p>
+
+    <p id="mensagemAuth" class="erro-campo" role="alert" aria-live="polite"></p>
   </section>
   <p class="auth-rodape">LocaFácil · Sistema de gestão de aluguel de veículos</p>
 </main>
-<script src="js/api.js"></script>
-<script src="js/login.js"></script>
+<script src="js/login.js?v=20261201-2"></script>
 </body>
 </html>
