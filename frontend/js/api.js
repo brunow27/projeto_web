@@ -134,17 +134,26 @@ function montarTopo(ativa) {
     location.replace("login.html");
     return;
   }
+
   const equipe = usuario && ["ADMIN", "ATENDENTE"].includes(usuario.perfil);
   const links = [["index.html", "Painel"], ["veiculos.html", "Veículos"], ["locacoes.html", "Locações"]];
   if (equipe) links.push(["clientes.html", "Clientes"], ["cadastros.html", "Categorias e filiais"]);
   if (usuario && usuario.perfil === "ADMIN") links.push(["usuarios.html", "Usuários"]);
+
+  const email = usuario && usuario.email ? usuario.email : "";
+  const nome = usuario && usuario.nome ? usuario.nome : (email.includes("@") ? email.split("@")[0] : "Usuário");
+
   const header = document.createElement("header");
   header.className = "topo";
   header.innerHTML = `
     <span class="marca">LocaFácil</span>
-    <nav>${links.map(([href, nome]) =>
-      `<a href="${href}" class="${href === ativa ? "ativo" : ""}">${nome}</a>`).join("")}</nav>
-    <span class="api">Olá, ${escapar(usuario && usuario.email)} · <a href="${API_URL}/swagger-ui.html" target="_blank">Swagger</a> · <button id="btnSair" class="link">Sair</button></span>`;
+    <nav>${links.map(([href, rotulo]) =>
+      `<a href="${href}" class="${href === ativa ? "ativo" : ""}">${rotulo}</a>`).join("")}</nav>
+    <div class="topo-usuario">
+      <span class="boas-vindas">Olá, <strong>${escapar(nome)}</strong></span>
+      <a class="link-swagger" href="${API_URL}/swagger-ui.html" target="_blank" rel="noopener noreferrer">Swagger</a>
+      <button id="btnSair" class="btn-sair-topo" type="button">Sair</button>
+    </div>`;
   document.body.prepend(header);
   document.getElementById("btnSair").addEventListener("click", encerrarSessao);
 }

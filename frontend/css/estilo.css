@@ -170,3 +170,81 @@ dialog.modal h2 { margin: 0 0 16px; font-size: 19px; }
   .auth-cartao { padding: 20px; }
   table { min-width: 680px; }
 }
+
+
+/* ---------- Credenciais de demonstração na tela de login ---------- */
+.auth-container.auth-layout {
+  width: min(900px, 94vw);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 20px;
+  align-items: center;
+}
+.auth-demo h2 { margin: 0 0 12px; color: var(--primaria); }
+.auth-demo > p { color: var(--suave); font-size: 13px; line-height: 1.5; }
+.auth-demo .demo-campo { display: flex; flex-direction: column; gap: 5px; margin: 14px 0; }
+.auth-demo .demo-campo span { color: var(--suave); font-size: 12px; font-weight: 600; }
+.auth-demo .demo-campo code {
+  display: block; padding: 9px 10px; border: 1px solid var(--borda);
+  border-radius: 6px; background: #f8fafb; color: var(--texto);
+  font-size: 13px; overflow-wrap: anywhere;
+}
+.auth-demo .demo-aviso { margin: 16px 0 0; font-size: 11px; }
+.auth-layout .auth-rodape { grid-column: 1 / -1; margin: 0; }
+
+@media (max-width: 760px) {
+  .auth-container.auth-layout { grid-template-columns: 1fr; width: min(560px, 94vw); }
+}
+
+
+/* ---------- Cabeçalho: identificação do usuário e saída ---------- */
+header.topo {
+  overflow: visible;
+  flex-shrink: 0;
+}
+header.topo .topo-usuario {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
+  color: #e4f3ef;
+  font-size: 13px;
+}
+header.topo .boas-vindas strong {
+  color: #fff;
+  font-weight: 700;
+}
+header.topo .link-swagger {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+header.topo .btn-sair-topo {
+  background: #fff;
+  color: var(--primaria-escura);
+  border: 1px solid rgba(255,255,255,.8);
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+header.topo .btn-sair-topo:hover {
+  background: #e8f4f1;
+}
+header.topo .btn-sair-topo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  header.topo .topo-usuario { gap: 8px; font-size: 12px; }
+}
+@media (max-width: 760px) {
+  header.topo { overflow: visible; }
+  header.topo .topo-usuario {
+    order: 2;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+}

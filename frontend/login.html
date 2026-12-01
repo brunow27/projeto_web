@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body class="pagina-auth">
-<main class="auth-container">
+<main class="auth-container auth-layout">
   <section class="cartao auth-cartao">
     <h1>LocaFácil</h1>
     <p class="subtitulo">Entre para gerenciar reservas e veículos.</p>
@@ -84,6 +84,19 @@
 
     <p id="mensagemAuth" class="erro-campo" role="alert" aria-live="polite"></p>
   </section>
+  <aside class="cartao auth-demo" aria-label="Credenciais para demonstração">
+    <h2>Login para teste</h2>
+    <p>Utilize esta conta administrativa para explorar as funcionalidades do sistema.</p>
+    <div class="demo-campo">
+      <span>E-mail</span>
+      <code>admin@locafacil.local</code>
+    </div>
+    <div class="demo-campo">
+      <span>Senha</span>
+      <code>Admin@123456</code>
+    </div>
+    <p class="demo-aviso">Conta padrão de demonstração para execução local. Não utilize estas credenciais em produção.</p>
+  </aside>
   <p class="auth-rodape">LocaFácil · Sistema de gestão de aluguel de veículos</p>
 </main>
 <script src="js/login.js?v=20261201-2"></script>

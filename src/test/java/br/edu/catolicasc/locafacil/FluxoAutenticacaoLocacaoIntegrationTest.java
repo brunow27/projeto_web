@@ -42,6 +42,20 @@ class FluxoAutenticacaoLocacaoIntegrationTest {
         mvc.perform(get("/usuarios").header("Authorization", "Bearer " + tokenAdmin))
                 .andExpect(status().isOk());
 
+        mvc.perform(post("/usuarios")
+                        .header("Authorization", "Bearer " + tokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nome":"Atendente de Teste",
+                                  "email":"atendente.integracao@locafacil.test",
+                                  "senha":"Atendente@123",
+                                  "perfil":"ATENDENTE"
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.nome").value("Atendente de Teste"));
+
         MvcResult registro = mvc.perform(post("/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""

@@ -71,6 +71,7 @@ public class AuthService {
         }
 
         Usuario usuario = new Usuario();
+        usuario.setNome(request.nome().trim());
         usuario.setEmail(email);
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.setPerfil(Perfil.CLIENTE);
@@ -96,8 +97,14 @@ public class AuthService {
     }
 
     private AuthResponse resposta(Usuario usuario) {
+        String nome = usuario.getNome();
+        if (usuario.getPerfil() == Perfil.CLIENTE) {
+            nome = clientes.findByUsuarioId(usuario.getId())
+                    .map(Cliente::getNome)
+                    .orElse(nome);
+        }
         return new AuthResponse(jwtService.gerarToken(usuario.getEmail(), usuario.getPerfil()),
-                "Bearer", jwtService.getExpiracaoSegundos(), UsuarioResponse.de(usuario));
+                "Bearer", jwtService.getExpiracaoSegundos(), UsuarioResponse.de(usuario, nome));
     }
 
     private static String normalizarEmail(String email) {
