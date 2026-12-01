@@ -102,7 +102,7 @@ function mostrarErrosCampos(form, campos) {
     const el = form.elements[nome];
     if (!el) continue;
     el.classList.add("invalido");
-    const span = form.querySelector(\`[data-erro="\${nome}"]\`);
+    const span = form.querySelector(`[data-erro="${nome}"]`);
     if (span) span.textContent = msg;
   }
 }
@@ -119,12 +119,12 @@ function tratarErro(erro, form) {
 
 function rodapePaginacao(el, pagina, aoMudar) {
   const total = pagina.totalPaginas || 1;
-  el.innerHTML = \`
-    <span>\${pagina.totalElementos} registro(s) — página \${pagina.pagina + 1} de \${total}</span>
+  el.innerHTML = `
+    <span>${pagina.totalElementos} registro(s) — página ${pagina.pagina + 1} de ${total}</span>
     <span>
-      <button class="secundario" \${pagina.pagina === 0 ? "disabled" : ""} data-p="\${pagina.pagina - 1}">Anterior</button>
-      <button class="secundario" \${pagina.pagina + 1 >= total ? "disabled" : ""} data-p="\${pagina.pagina + 1}">Próxima</button>
-    </span>\`;
+      <button class="secundario" ${pagina.pagina === 0 ? "disabled" : ""} data-p="${pagina.pagina - 1}">Anterior</button>
+      <button class="secundario" ${pagina.pagina + 1 >= total ? "disabled" : ""} data-p="${pagina.pagina + 1}">Próxima</button>
+    </span>`;
   el.querySelectorAll("button[data-p]").forEach((b) => b.addEventListener("click", () => aoMudar(Number(b.dataset.p))));
 }
 
@@ -140,11 +140,11 @@ function montarTopo(ativa) {
   if (usuario && usuario.perfil === "ADMIN") links.push(["usuarios.html", "Usuários"]);
   const header = document.createElement("header");
   header.className = "topo";
-  header.innerHTML = \`
+  header.innerHTML = `
     <span class="marca">LocaFácil</span>
-    <nav>\${links.map(([href, nome]) =>
-      \`<a href="\${href}" class="\${href === ativa ? "ativo" : ""}">\${nome}</a>\`).join("")}</nav>
-    <span class="api">Olá, \${escapar(usuario && usuario.email)} · <a href="\${API_URL}/swagger-ui.html" target="_blank">Swagger</a> · <button id="btnSair" class="link">Sair</button></span>\`;
+    <nav>${links.map(([href, nome]) =>
+      `<a href="${href}" class="${href === ativa ? "ativo" : ""}">${nome}</a>`).join("")}</nav>
+    <span class="api">Olá, ${escapar(usuario && usuario.email)} · <a href="${API_URL}/swagger-ui.html" target="_blank">Swagger</a> · <button id="btnSair" class="link">Sair</button></span>`;
   document.body.prepend(header);
   document.getElementById("btnSair").addEventListener("click", encerrarSessao);
 }
