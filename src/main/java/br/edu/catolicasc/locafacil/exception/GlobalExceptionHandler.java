@@ -8,6 +8,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -18,6 +20,16 @@ import org.springframework.web.multipart.support.MissingServletRequestPartExcept
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<ApiError> acessoNegado(AccessDeniedException ex, HttpServletRequest req) {
+        return erro(HttpStatus.FORBIDDEN, "Você não tem permissão para esta operação", req, null);
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiError> autenticacao(AuthenticationException ex, HttpServletRequest req) {
+        return erro(HttpStatus.UNAUTHORIZED, "E-mail ou senha inválidos ou usuário inativo", req, null);
+    }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)
     public ResponseEntity<ApiError> naoEncontrado(RecursoNaoEncontradoException ex, HttpServletRequest req) {
@@ -34,7 +46,11 @@ public class GlobalExceptionHandler {
         return erro(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
     }
 
-    /** Rede de segurança para violações de unicidade/FK que escaparam das validações do service. */
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> argumentoInvalido(IllegalArgumentException ex, HttpServletRequest req) {
+        return erro(HttpStatus.BAD_REQUEST, ex.getMessage(), req, null);
+    }
+
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> integridade(DataIntegrityViolationException ex, HttpServletRequest req) {
         return erro(HttpStatus.CONFLICT, "A operação viola uma restrição de integridade dos dados", req, null);

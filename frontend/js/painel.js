@@ -11,12 +11,14 @@ function paraInput(data) {
 async function carregarIndicadores() {
   const total = async (caminho) => (await apiGet(caminho + "?size=1")).totalElementos;
   try {
-    const [v, c, cat, f] = await Promise.all(
-      ["/veiculos", "/clientes", "/categorias", "/filiais"].map(total));
+    const perfil = usuarioAtual();
+    const equipe = perfil && ["ADMIN", "ATENDENTE"].includes(perfil.perfil);
+    const [v, cat, f] = await Promise.all(["/veiculos", "/categorias", "/filiais"].map(total));
     document.getElementById("qVeiculos").textContent = v;
-    document.getElementById("qClientes").textContent = c;
     document.getElementById("qCategorias").textContent = cat;
     document.getElementById("qFiliais").textContent = f;
+    if (equipe) document.getElementById("qClientes").textContent = await total("/clientes");
+    else document.getElementById("qClientes").closest(".cartao").hidden = true;
   } catch (e) {
     tratarErro(e);
   }

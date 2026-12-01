@@ -148,3 +148,25 @@ dialog.modal h2 { margin: 0 0 16px; font-size: 19px; }
 .upload-acoes { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; }
 .upload-acoes input[type=file] { border: none; padding: 0; }
 .upload-acoes small { color: var(--suave); font-size: 12px; }
+
+
+/* ---------- Login e telas dos novos módulos ---------- */
+.pagina-auth { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.auth-container { width: min(560px, 94vw); margin: 24px auto; }
+.auth-cartao { padding: 30px; }
+.auth-cartao > h1 { color: var(--primaria); font-size: 30px; margin-bottom: 4px; }
+.auth-cartao h2 { margin: 20px 0 16px; }
+.auth-cartao form > button { width: 100%; margin-top: 8px; }
+.auth-alternativa { color: var(--suave); text-align: center; margin: 18px 0 0; }
+.auth-rodape { text-align: center; color: var(--suave); font-size: 12px; }
+.auth-cartao small { color: var(--suave); font-size: 12px; }
+[hidden] { display: none !important; }
+
+@media (max-width: 760px) {
+  header.topo { height: auto; min-height: 60px; flex-wrap: wrap; padding: 10px 12px; }
+  header.topo nav { order: 3; width: 100%; overflow-x: auto; }
+  header.topo nav a { white-space: nowrap; }
+  header.topo .api { font-size: 11px; }
+  .auth-cartao { padding: 20px; }
+  table { min-width: 680px; }
+}

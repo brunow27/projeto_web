@@ -1,5 +1,8 @@
 montarTopo("veiculos.html");
 
+const perfilAtual = usuarioAtual();
+const equipeAtual = perfilAtual && ["ADMIN", "ATENDENTE"].includes(perfilAtual.perfil);
+
 const form = document.getElementById("form");
 const modal = document.getElementById("modal");
 const cards = document.getElementById("cards");
@@ -107,12 +110,12 @@ function desenhar() {
       </div>
       <span class="etiqueta ${CLASSE_STATUS[v.status]}" style="margin-bottom:10px">${ROTULO_STATUS[v.status]}</span>
       <div class="preco">a partir de <strong>${formatarMoeda(v.categoria.valorDiaria)}</strong>/dia</div>
-      <div class="botoes">
+      ${equipeAtual ? `<div class="botoes">
         <button class="primario" data-editar="${v.id}">EDITAR VEÍCULO</button>
         <div class="acoes-sec">
           <button class="link perigo" data-remover="${v.id}" data-placa="${escapar(v.placa)}">Excluir</button>
         </div>
-      </div>
+      </div>` : ""}
       <div class="rodape">Caução ${formatarMoeda(v.categoria.caucao)} · multa por atraso ${formatarMoeda(v.categoria.valorMultaDia)}/dia</div>
     </article>`).join("");
 }
@@ -209,4 +212,5 @@ cards.addEventListener("click", (ev) => {
   if (b.dataset.remover) remover(b.dataset.remover, b.dataset.placa);
 });
 
+document.getElementById("btnNovo").hidden = !equipeAtual;
 carregarOpcoes().catch(tratarErro).finally(carregar);

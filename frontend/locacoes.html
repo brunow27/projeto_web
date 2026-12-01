@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Locações — LocaFácil</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<main>
+  <h1>Reservas e locações</h1>
+  <p class="subtitulo">Consulte disponibilidade, crie reservas e acompanhe retiradas, devoluções e pagamentos.</p>
+  <section class="cartao">
+    <h2>Nova reserva</h2>
+    <form id="formLocacao">
+      <div class="linha" id="campoCliente">
+        <div class="campo"><label for="clienteId">Cliente</label><select id="clienteId" name="clienteId" required></select></div>
+        <div class="campo"><label for="veiculoId">Veículo</label><select id="veiculoId" name="veiculoId" required></select></div>
+      </div>
+      <div class="linha" id="campoVeiculoCliente">
+        <div class="campo"><label for="veiculoIdCliente">Veículo</label><select id="veiculoIdCliente"></select></div>
+        <div class="campo"><label for="filialRetiradaCliente">Filial de retirada</label><select id="filialRetiradaCliente"></select></div>
+      </div>
+      <div class="linha" id="campoFiliaisEquipe">
+        <div class="campo"><label for="filialRetiradaId">Filial de retirada</label><select id="filialRetiradaId" name="filialRetiradaId" required></select></div>
+        <div class="campo"><label for="filialDevolucaoId">Filial de devolução</label><select id="filialDevolucaoId" name="filialDevolucaoId"></select></div>
+      </div>
+      <div class="linha">
+        <div class="campo"><label for="retiradaPrevista">Retirada prevista</label><input id="retiradaPrevista" name="retiradaPrevista" type="datetime-local" required></div>
+        <div class="campo"><label for="devolucaoPrevista">Devolução prevista</label><input id="devolucaoPrevista" name="devolucaoPrevista" type="datetime-local" required></div>
+      </div>
+      <button class="primario" type="submit">Criar reserva</button>
+    </form>
+  </section>
+  <section class="cartao" style="margin-top:20px">
+    <div class="barra">
+      <h2 style="margin:0">Locações registradas</h2>
+      <div class="campo"><label for="filtroStatus">Status</label><select id="filtroStatus"><option value="">Todos</option><option>RESERVADA</option><option>ATIVA</option><option>FINALIZADA</option><option>CANCELADA</option></select></div>
+      <button class="secundario" type="button" id="btnAtualizar">Atualizar</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Cliente</th><th>Veículo</th><th>Período</th><th>Status</th><th>Valor</th><th>Ações</th></tr></thead>
+        <tbody id="linhasLocacoes"><tr><td colspan="6" class="vazio">Carregando…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script src="js/api.js"></script>
+<script src="js/locacoes.js"></script>
+</body>
+</html>
