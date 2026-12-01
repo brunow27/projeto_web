@@ -16,8 +16,8 @@ public class JwtService {
     private final SecretKey chave;
     private final long expiracaoSegundos;
 
-    public JwtService(@Value("\${locafacil.jwt.secret}") String segredo,
-                      @Value("\${locafacil.jwt.expiration-seconds:28800}") long expiracaoSegundos) {
+    public JwtService(@Value("${locafacil.jwt.secret}") String segredo,
+                      @Value("${locafacil.jwt.expiration-seconds:28800}") long expiracaoSegundos) {
         if (segredo == null || segredo.getBytes(StandardCharsets.UTF_8).length < 32) {
             throw new IllegalArgumentException("JWT secret precisa ter pelo menos 32 bytes");
         }

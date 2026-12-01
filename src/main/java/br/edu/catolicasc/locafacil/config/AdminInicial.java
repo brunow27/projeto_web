@@ -15,10 +15,10 @@ public class AdminInicial implements CommandLineRunner {
     private final UsuarioRepository usuarios;
     private final PasswordEncoder passwordEncoder;
 
-    @Value("\${locafacil.admin.email:admin@locafacil.local}")
+    @Value("${locafacil.admin.email:admin@locafacil.local}")
     private String email;
 
-    @Value("\${locafacil.admin.password:Admin@123456}")
+    @Value("${locafacil.admin.password:Admin@123456}")
     private String senha;
 
     public AdminInicial(UsuarioRepository usuarios, PasswordEncoder passwordEncoder) {
