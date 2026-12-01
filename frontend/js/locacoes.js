@@ -111,14 +111,16 @@ linhasLocacoes.addEventListener("click", async (event) => {
       }
     }
     if (botao.dataset.retirada) {
-      const km = Number(prompt("Quilometragem atual do veículo:"));
+      const informadoKm = prompt("Quilometragem atual do veículo:");
+      const km = informadoKm == null ? NaN : Number(informadoKm);
       if (Number.isFinite(km) && km >= 0) {
         await apiPatch(`/locacoes/${id}/retirada`, { kmInicial: km });
         avisar("Retirada registrada.");
       }
     }
     if (botao.dataset.devolucao) {
-      const km = Number(prompt("Quilometragem na devolução:"));
+      const informadoKm = prompt("Quilometragem na devolução:");
+      const km = informadoKm == null ? NaN : Number(informadoKm);
       if (Number.isFinite(km) && km >= 0) {
         await apiPatch(`/locacoes/${id}/devolucao`, { kmFinal: km });
         avisar("Devolução registrada.");
@@ -132,10 +134,15 @@ linhasLocacoes.addEventListener("click", async (event) => {
       const informado = prompt("Valor recebido (ex.: 100.00):");
       const valor = informado == null ? NaN : Number(informado.replace(",", "."));
       if (Number.isFinite(valor) && valor > 0) {
-        const forma = (prompt("Forma: PIX, CARTAO ou DINHEIRO", "PIX") || "PIX").toUpperCase();
-        const tipo = (prompt("Tipo: SINAL, SALDO ou MULTA", "SINAL") || "SINAL").toUpperCase();
-        await apiPost(`/locacoes/${id}/pagamentos`, { valor, forma, tipo });
-        avisar("Pagamento registrado.");
+        const formaInformada = prompt("Forma: PIX, CARTAO ou DINHEIRO", "PIX");
+        const tipoInformado = prompt("Tipo: SINAL, SALDO ou MULTA", "SINAL");
+        const forma = (formaInformada || "").toUpperCase();
+        const tipo = (tipoInformado || "").toUpperCase();
+        if (["PIX", "CARTAO", "DINHEIRO"].includes(forma)
+            && ["SINAL", "SALDO", "MULTA"].includes(tipo)) {
+          await apiPost(`/locacoes/${id}/pagamentos`, { valor, forma, tipo });
+          avisar("Pagamento registrado.");
+        }
       }
     }
     carregarLocacoes();
