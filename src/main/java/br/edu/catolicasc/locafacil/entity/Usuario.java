@@ -22,6 +22,10 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Size(max = 120)
+    @Column(length = 120)
+    private String nome;
+
     @NotBlank(message = "O e-mail é obrigatório")
     @Email(message = "E-mail inválido")
     @Size(max = 120)
@@ -43,6 +47,14 @@ public class Usuario {
 
     public Long getId() {
         return id;
+    }
+
+    public String getNome() {
+        return nome;
+    }
+
+    public void setNome(String nome) {
+        this.nome = nome;
     }
 
     public String getEmail() {
@@ -76,5 +88,4 @@ public class Usuario {
     public void setAtivo(boolean ativo) {
         this.ativo = ativo;
     }
-
 }

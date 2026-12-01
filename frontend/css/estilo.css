@@ -195,3 +195,56 @@ dialog.modal h2 { margin: 0 0 16px; font-size: 19px; }
 @media (max-width: 760px) {
   .auth-container.auth-layout { grid-template-columns: 1fr; width: min(560px, 94vw); }
 }
+
+
+/* ---------- Cabeçalho: identificação do usuário e saída ---------- */
+header.topo {
+  overflow: visible;
+  flex-shrink: 0;
+}
+header.topo .topo-usuario {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  white-space: nowrap;
+  color: #e4f3ef;
+  font-size: 13px;
+}
+header.topo .boas-vindas strong {
+  color: #fff;
+  font-weight: 700;
+}
+header.topo .link-swagger {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+header.topo .btn-sair-topo {
+  background: #fff;
+  color: var(--primaria-escura);
+  border: 1px solid rgba(255,255,255,.8);
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+header.topo .btn-sair-topo:hover {
+  background: #e8f4f1;
+}
+header.topo .btn-sair-topo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  header.topo .topo-usuario { gap: 8px; font-size: 12px; }
+}
+@media (max-width: 760px) {
+  header.topo { overflow: visible; }
+  header.topo .topo-usuario {
+    order: 2;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+}

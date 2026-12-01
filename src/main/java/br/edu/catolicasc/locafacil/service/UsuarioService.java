@@ -27,11 +27,11 @@ public class UsuarioService {
     }
 
     public List<UsuarioResponse> listar() {
-        return usuarios.findAll().stream().map(UsuarioResponse::de).toList();
+        return usuarios.findAll().stream().map(this::resposta).toList();
     }
 
     public UsuarioResponse buscar(Long id) {
-        return UsuarioResponse.de(obter(id));
+        return resposta(obter(id));
     }
 
     @Transactional
@@ -45,11 +45,12 @@ public class UsuarioService {
             throw new IllegalArgumentException("Contas CLIENTE devem ser criadas pelo cadastro público, junto com os dados de cliente e CNH");
         }
         Usuario usuario = new Usuario();
+        usuario.setNome(request.nome().trim());
         usuario.setEmail(email);
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.setPerfil(request.perfil());
         usuario.setAtivo(true);
-        return UsuarioResponse.de(usuarios.save(usuario));
+        return resposta(usuarios.save(usuario));
     }
 
     @Transactional
@@ -59,6 +60,7 @@ public class UsuarioService {
         usuarios.findByEmailIgnoreCase(email)
                 .filter(outro -> !outro.getId().equals(id))
                 .ifPresent(outro -> { throw new ConflitoException("Já existe um usuário com este e-mail"); });
+        usuario.setNome(request.nome().trim());
         usuario.setEmail(email);
         if (request.perfil() == br.edu.catolicasc.locafacil.entity.Perfil.CLIENTE
                 && clientes.findByUsuarioId(id).isEmpty()) {
@@ -69,20 +71,30 @@ public class UsuarioService {
             validarSenhaObrigatoria(request.senha());
             usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         }
-        return UsuarioResponse.de(usuario);
+        return resposta(usuario);
     }
 
     @Transactional
     public UsuarioResponse alterarStatus(Long id, boolean ativo) {
         Usuario usuario = obter(id);
         usuario.setAtivo(ativo);
-        return UsuarioResponse.de(usuario);
+        return resposta(usuario);
     }
 
     @Transactional
     public void remover(Long id) {
         Usuario usuario = obter(id);
         usuario.setAtivo(false);
+    }
+
+    private UsuarioResponse resposta(Usuario usuario) {
+        String nome = usuario.getNome();
+        if (nome == null || nome.isBlank()) {
+            nome = clientes.findByUsuarioId(usuario.getId())
+                    .map(cliente -> cliente.getNome())
+                    .orElse(null);
+        }
+        return UsuarioResponse.de(usuario, nome);
     }
 
     private Usuario obter(Long id) {

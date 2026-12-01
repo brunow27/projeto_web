@@ -113,6 +113,7 @@ classDiagram
 
     class Usuario {
         +Long id
+        +String nome
         +String email
         +String senhaHash
         +Perfil perfil
@@ -237,6 +238,7 @@ classDiagram
 | Entidade (tabela) | Campo | Tipo | Restrições |
 | --- | --- | --- | --- |
 | Usuario (`usuarios`) | id | Long | PK, auto incremento |
+| | nome | String(120) | nome de exibição |
 | | email | String(120) | único, não nulo |
 | | senhaHash | String(100) | não nulo (BCrypt) |
 | | perfil | Enum `Perfil` | `ADMIN`, `ATENDENTE`, `CLIENTE` |
@@ -438,7 +440,7 @@ A API agora exige JWT nas rotas privadas. Na primeira inicialização local, o p
 | E-mail | `admin@locafacil.local` |
 | Senha | `Admin@123456` |
 
-Acesse `http://localhost:5500/login.html`. Entre como administrador para cadastrar usuários ADMIN/ATENDENTE ou crie uma conta de cliente pela opção de cadastro. O cadastro público cria automaticamente Usuario + Cliente + Habilitacao, sempre com perfil CLIENTE.
+Acesse `http://localhost:5500/login.html`. A própria tela apresenta as credenciais locais de demonstração (`admin@locafacil.local` / `Admin@123456`). Entre como administrador para cadastrar usuários ADMIN/ATENDENTE, informando nome e e-mail, ou crie uma conta de cliente pela opção de cadastro. O cabeçalho exibe o nome do usuário e oferece o botão **Sair**. O cadastro público cria automaticamente Usuario + Cliente + Habilitacao, sempre com perfil CLIENTE.
 
 Para alterar o administrador inicial, configure antes de iniciar a API:
 

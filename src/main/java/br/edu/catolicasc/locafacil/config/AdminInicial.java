@@ -28,11 +28,19 @@ public class AdminInicial implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        if (usuarios.existsByEmailIgnoreCase(email)) return;
+        Usuario existente = usuarios.findByEmailIgnoreCase(email).orElse(null);
+        if (existente != null) {
+            if (existente.getNome() == null || existente.getNome().isBlank()) {
+                existente.setNome("Administrador");
+                usuarios.save(existente);
+            }
+            return;
+        }
         if (senha == null || senha.length() < 8) {
             throw new IllegalStateException("A senha inicial do administrador precisa ter pelo menos 8 caracteres");
         }
         Usuario admin = new Usuario();
+        admin.setNome("Administrador");
         admin.setEmail(email.trim().toLowerCase());
         admin.setSenhaHash(passwordEncoder.encode(senha));
         admin.setPerfil(Perfil.ADMIN);
