@@ -303,8 +303,8 @@ classDiagram
 
 | RF | Endpoints REST | Entidades envolvidas |
 | --- | --- | --- |
-| RF01 | `POST /auth/login` | Usuario |
-| RF02 | `GET /usuarios`, `GET /usuarios/{id}`, `POST /usuarios`, `PUT /usuarios/{id}`, `PATCH /usuarios/{id}/status` | Usuario |
+| RF01 | `POST /auth/login`, `POST /auth/registro` | Usuario, Cliente, Habilitacao |
+| RF02 | `GET/POST /usuarios`, `GET/PUT/DELETE /usuarios/{id}`, `PATCH /usuarios/{id}/status` | Usuario |
 | RF03 | `POST /clientes`, `GET /clientes`, `GET /clientes/{id}`, `PUT /clientes/{id}`, `DELETE /clientes/{id}`, `PUT /clientes/{id}/habilitacao` | Cliente, Habilitacao, Usuario |
 | RF04 | `GET/POST /categorias`, `GET/PUT/DELETE /categorias/{id}` | Categoria |
 | RF05 | `GET/POST /filiais`, `GET/PUT/DELETE /filiais/{id}` | Filial |
@@ -317,7 +317,7 @@ classDiagram
 | RF12 | `PATCH /locacoes/{id}/cancelamento` | Locacao, Veiculo |
 | RF13 | `POST /locacoes/{id}/pagamentos`, `GET /locacoes/{id}/pagamentos` | Pagamento, Locacao |
 | RF14 | `GET/POST /manutencoes`, `PUT/DELETE /manutencoes/{id}` | Manutencao, Veiculo |
-| RF15 | `GET /locacoes?clienteId=&veiculoId=&filialId=&status=`, `GET /locacoes/{id}`, `GET /veiculos/{id}/historico`, `GET /clientes/{id}/locacoes` | Locacao, Cliente, Veiculo, Manutencao |
+| RF15 | `GET /locacoes?clienteId=&veiculoId=&filialId=&status=`, `GET /locacoes/{id}`, `GET /locacoes/cliente/{id}`, `GET /locacoes/veiculo/{id}/historico` | Locacao, Cliente, Veiculo, Manutencao |
 
 ## 8. Regras de negócio
 
@@ -336,7 +336,10 @@ projeto_web/
 ├── pom.xml
 ├── README.md
 ├── frontend/                # front-end separado (HTML/CSS/JS nativo) que consome a API via fetch/JSON
+│   ├── login.html           # Login e autocadastro de clientes
 │   ├── index.html           # Painel: indicadores + consulta de disponibilidade
+│   ├── locacoes.html        # Reservas, retiradas, devoluções e pagamentos
+│   ├── usuarios.html        # Gerenciamento de usuários (ADMIN)
 │   ├── veiculos.html        # Frota em cards com foto + CRUD de veículos
 │   ├── clientes.html        # CRUD de clientes e habilitação
 │   ├── cadastros.html       # CRUD de categorias, filiais e opcionais
@@ -425,6 +428,45 @@ A tela de veículos mostra a frota em cards com foto, filtrados por categoria e 
 
 Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formulário; conflitos (409, ex.: placa ou CPF repetidos, categoria com veículos) aparecem como aviso.
 
+
+### 10.3 Primeiro acesso, autenticação e perfis
+
+A API agora exige JWT nas rotas privadas. Na primeira inicialização local, o projeto cria um administrador:
+
+| Campo | Valor padrão local |
+|---|---|
+| E-mail | `admin@locafacil.local` |
+| Senha | `Admin@123456` |
+
+Acesse `http://localhost:5500/login.html`. Entre como administrador para cadastrar usuários ADMIN/ATENDENTE ou crie uma conta de cliente pela opção de cadastro. O cadastro público cria automaticamente Usuario + Cliente + Habilitacao, sempre com perfil CLIENTE.
+
+Para alterar o administrador inicial, configure antes de iniciar a API:
+
+- `ADMIN_EMAIL`
+- `ADMIN_INITIAL_PASSWORD` (mínimo de 8 caracteres)
+- `ADMIN_BOOTSTRAP_ENABLED=false` para desabilitar a criação automática após o primeiro cadastro
+- `JWT_SECRET` com pelo menos 32 bytes aleatórios
+
+Perfis: **ADMIN** gerencia usuários e todos os cadastros; **ATENDENTE** gerencia cadastros operacionais, retiradas, devoluções e recebimentos; **CLIENTE** consulta veículos, cria reservas, acompanha suas próprias locações e consulta pagamentos. Clientes não conseguem consultar dados de outros clientes.
+
+### 10.4 Principais endpoints adicionados
+
+| Operação | Método e rota | Acesso |
+|---|---|---|
+| Login | `POST /auth/login` | Público |
+| Cadastro de cliente | `POST /auth/registro` | Público |
+| CRUD de usuários | `GET/POST /usuarios`, `GET/PUT/DELETE /usuarios/{id}` | ADMIN |
+| Ativar/desativar usuário | `PATCH /usuarios/{id}/status` | ADMIN |
+| Criar reserva | `POST /locacoes` | Autenticado |
+| Listar locações | `GET /locacoes` | Autenticado; cliente vê apenas as próprias |
+| Consultar locação | `GET /locacoes/{id}` | Dono ou equipe |
+| Registrar retirada/devolução | `PATCH /locacoes/{id}/retirada`, `PATCH /locacoes/{id}/devolucao` | ADMIN/ATENDENTE |
+| Cancelar reserva | `PATCH /locacoes/{id}/cancelamento` | Dono ou equipe |
+| Pagamentos | `GET/POST /locacoes/{id}/pagamentos` | Consulta: dono/equipe; registro: equipe |
+| Histórico por cliente/veículo | `GET /locacoes/cliente/{id}`, `GET /locacoes/veiculo/{id}/historico` | Dono/equipe ou equipe, respectivamente |
+
+No Swagger, execute `POST /auth/login`, copie `accessToken` e clique em **Authorize** para informar `Bearer <token>`. A documentação OpenAPI continua pública.
+
 ## 11. Cronograma e escopo das etapas
 
 | Data | Marco |
@@ -443,7 +485,7 @@ Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formul�
 - [x] Mínimo de 5 entidades `@Entity` com relacionamentos mapeados (11 entidades)
 - [x] Repositórios `JpaRepository` (11 repositórios + `PersistenciaTest`)
 - [x] Matriz de rastreabilidade RF × endpoints × entidades
-- [ ] Link do repositório e identificação da equipe enviados pelo líder
+- [x] Link do repositório e identificação da equipe enviados pelo líder (entrega realizada)
 
 **Checklist da Etapa 2**
 
@@ -451,23 +493,24 @@ Erros de validação da API (HTTP 400) aparecem embaixo de cada campo do formul�
 - [x] CRUD de categorias, filiais e opcionais (RF04, RF05, RF08)
 - [x] Veículos, manutenções e consulta de disponibilidade (RF06, RF07, RF14)
 - [x] Clientes e habilitação (RF03)
-- [ ] Usuários (RF02)
-- [ ] Locações e pagamentos (RF09–RF13, RF15)
-- [ ] Segurança: JWT, BCrypt e autorização por perfil (RF01, RNF05, RNF06)
+- [x] Usuários (RF02): CRUD, desativação e perfis ADMIN/ATENDENTE/CLIENTE
+- [x] Locações e pagamentos (RF09–RF13, RF15): reserva, disponibilidade, retirada, devolução, cancelamento, histórico e saldo devedor
+- [x] Segurança: JWT stateless, BCrypt e autorização por perfil (RF01, RNF05, RNF06)
 - [x] Documentação OpenAPI/Swagger (RNF10)
 
 **Checklist da entrega final (Opção A)**
 
 - [x] Back-end isolado em Spring Boot (API REST, JSON)
 - [x] Swagger/OpenAPI ativo em `/swagger-ui.html`, com todos os endpoints, verbos (GET, POST, PUT, DELETE) e modelos
-- [x] Front-end separado (`frontend/`) com 4 telas consumindo a API via HTTP/JSON
-- [x] CRUD completo e funcional: veículos, clientes, categorias, filiais, opcionais e manutenções
+- [x] Front-end separado (`frontend/`) com telas de painel, login/cadastro, veículos, clientes, cadastros, locações e usuários, consumindo a API via HTTP/JSON
+- [x] CRUD completo e funcional: veículos, clientes, categorias, filiais, opcionais, manutenções e usuários
+- [x] Fluxo de locação: reserva, retirada, devolução, cancelamento e pagamentos
 - [x] Upload de foto dos veículos e tela de frota em cards
 
-**Pendências conhecidas**
+**Observações para execução e produção**
 
-Entidades e repositórios já existem, mas os endpoints ainda não foram implementados:
-
-- Usuários (RF02)
-- Locações e pagamentos: reserva, retirada, devolução, cancelamento, pagamentos e histórico (RF09–RF13, RF15)
-- Segurança: login com JWT, BCrypt e autorização por perfil (RF01, RNF05, RNF06). Hoje a API não exige autenticação.
+- O administrador inicial local é criado com `admin@locafacil.local` / `Admin@123456`. Altere imediatamente essas credenciais em ambientes compartilhados.
+- `JWT_SECRET` deve ser configurada com uma chave aleatória longa em produção; a chave padrão do `application.properties` é somente para desenvolvimento local.
+- O banco padrão H2 é em memória e reinicia com dados de demonstração; use o perfil `postgres` para persistência permanente.
+- A pasta `uploads/` guarda as fotos em disco local e precisa de volume persistente ou armazenamento externo em hospedagem.
+- A API valida o token e consulta o usuário a cada requisição para reconhecer contas desativadas e alterações de perfil.
